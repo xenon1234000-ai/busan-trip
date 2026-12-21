@@ -1,1217 +1,365 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>부산 1박 2일 - 스마트 여행 일정 & 경비 계산기</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Pretendard & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* 인쇄 시 불필요한 버튼 및 입력 폼 숨김 처리 */
-        @media print {
-            body {
-                background-color: white !important;
-                color: black !important;
-            }
-            .no-print {
-                display: none !important;
-            }
-            .print-full {
-                width: 100% !important;
-                max-width: 100% !important;
-                grid-column: span 12 / span 12 !important;
-            }
-            .shadow-sm, .shadow-md, .shadow-lg {
-                box-shadow: none !important;
-                border: 1px solid #e2e8f0 !important;
-            }
-            .day-card {
-                break-inside: avoid;
-                margin-bottom: 1.5rem;
-            }
-        }
-        /* 커스텀 스크롤바 */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122c25">
+  <title>섯다 칩판</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18251f;
+      --muted: #728078;
+      --paper: #f4f2eb;
+      --card: #fffefa;
+      --line: #e5e5dc;
+      --green: #153c31;
+      --green-2: #245847;
+      --mint: #dcebe1;
+      --gold: #d2a85a;
+      --red: #a94b3d;
+      --shadow: 0 16px 44px rgba(24, 37, 31, .08);
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--paper); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #d6b56f; outline-offset: 2px; }
+    .page { width: min(1100px, calc(100% - 36px)); margin: 0 auto; padding: 28px 0 56px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 42px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 14px; color: #f5e7c6; background: var(--green); font-size: 22px; box-shadow: 0 7px 16px #153c3130; }
+    .brand-name { font-size: 15px; font-weight: 800; letter-spacing: -.04em; }
+    .brand-caption { color: var(--muted); font-size: 11px; margin-top: 3px; }
+    .save-note { color: var(--muted); font-size: 12px; display: flex; align-items: center; gap: 7px; }
+    .save-note::before { content: ""; width: 7px; height: 7px; background: #7da88a; border-radius: 50%; }
+    .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+    .eyebrow { color: #718077; text-transform: uppercase; font-size: 10px; letter-spacing: .18em; font-weight: 800; margin-bottom: 10px; }
+    h1 { font-size: clamp(30px, 5vw, 46px); letter-spacing: -.07em; line-height: 1.08; margin: 0; }
+    .intro { color: #68766e; font-size: 14px; line-height: 1.7; margin: 12px 0 0; }
+    .button { border: 0; border-radius: 11px; padding: 12px 16px; font-weight: 750; transition: transform .15s ease, background .15s ease; }
+    .button:hover { transform: translateY(-1px); }
+    .button-primary { background: var(--green); color: white; }
+    .button-primary:hover { background: #1d4b3d; }
+    .button-soft { background: #edf0e9; color: #34483d; }
+    .button-soft:hover { background: #e2e9df; }
+    .button-small { padding: 9px 12px; font-size: 12px; }
+    .button-danger { color: var(--red); background: #f8eae6; }
+    .card { background: var(--card); border: 1px solid #e9e8df; border-radius: 19px; box-shadow: var(--shadow); }
+    .setup { max-width: 680px; padding: clamp(22px, 5vw, 38px); }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
+    .section-head h2, .panel-title { font-size: 17px; letter-spacing: -.04em; margin: 0; }
+    .section-sub { color: var(--muted); font-size: 12px; margin-top: 6px; }
+    .form-row { display: flex; gap: 10px; margin-top: 22px; }
+    .field { width: 100%; min-width: 0; border: 1px solid var(--line); background: #fff; border-radius: 11px; padding: 13px 14px; color: var(--ink); }
+    .field::placeholder { color: #a3aaa3; }
+    .setup-settings { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 17px 0; margin-top: 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .setup-settings label { color: #67756d; font-size: 13px; }
+    .number-field { width: 140px; border: 1px solid var(--line); background: white; border-radius: 10px; padding: 10px 12px; text-align: right; font-weight: 750; }
+    .players-list { list-style: none; margin: 18px 0 22px; padding: 0; display: grid; gap: 8px; }
+    .setup-player { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 11px; background: #f7f7f1; font-size: 14px; }
+    .setup-player small { color: var(--muted); margin-left: 6px; }
+    .remove { border: 0; background: transparent; color: #a7aaa3; font-size: 19px; padding: 0 3px; }
+    .setup-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .dashboard { display: none; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    .stat { padding: 17px 19px; border-radius: 15px; background: #e9eee7; }
+    .stat-label { color: #6e7b72; font-size: 11px; font-weight: 700; }
+    .stat-value { font-size: 24px; font-weight: 850; letter-spacing: -.05em; margin-top: 5px; }
+    .stat-value span { font-size: 12px; letter-spacing: 0; color: #748077; font-weight: 650; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(275px, .8fr); gap: 18px; align-items: start; }
+    .players-panel, .side-panel { padding: 22px; }
+    .chipbar { display: flex; align-items: center; gap: 8px; margin: 18px 0 16px; flex-wrap: wrap; }
+    .chipbar-label { color: var(--muted); font-size: 11px; margin-right: 2px; }
+    .chip-choice { min-width: 46px; border: 1px solid #e1e5dd; background: white; color: #526058; border-radius: 999px; padding: 8px 11px; font-size: 12px; font-weight: 800; }
+    .chip-choice.active { border-color: var(--green); background: var(--green); color: white; }
+    .player-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .player-card { padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: #fff; min-width: 0; }
+    .player-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .player-name { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+    .player-caption { color: #98a098; font-size: 10px; margin-top: 4px; }
+    .stack { font-size: 25px; line-height: 1.1; letter-spacing: -.06em; font-weight: 850; margin: 19px 0 4px; }
+    .stack span { font-size: 11px; letter-spacing: 0; color: #79847c; font-weight: 700; }
+    .bet-amount { width: 105px; border: 1px solid #e1e5dd; border-radius: 999px; padding: 8px 10px; text-align: center; font-size: 12px; font-weight: 800; color: var(--ink); background: white; }
+    .player-round { margin-top: 11px; padding: 9px 10px; border-radius: 9px; background: #f5f6f1; color: #66746b; font-size: 11px; display: flex; justify-content: space-between; gap: 8px; }
+    .player-round strong { color: var(--green); }
+    .player-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 10px; }
+    .player-actions .button { min-width: 0; padding: 10px 7px; font-size: 11px; }
+    .button-fold { color: #855149; background: #f8eae6; }
+    .folded-badge { display: inline-block; border-radius: 999px; background: #f8eae6; color: var(--red); padding: 5px 8px; font-size: 10px; font-weight: 800; }
+    .pot-card { position: relative; overflow: hidden; color: #f9f5e9; background: var(--green); border: 0; padding: 23px; min-height: 220px; }
+    .pot-card::after { content: ""; position: absolute; width: 150px; height: 150px; border: 1px solid #ffffff18; border-radius: 50%; right: -55px; bottom: -70px; box-shadow: 0 0 0 18px #ffffff08, 0 0 0 38px #ffffff06; pointer-events: none; }
+    .pot-label { color: #c9d9cd; font-size: 11px; letter-spacing: .14em; font-weight: 800; }
+    .pot-amount { font-size: 42px; font-weight: 850; letter-spacing: -.07em; margin: 17px 0 2px; }
+    .pot-amount span { color: #c4d7c9; font-size: 13px; letter-spacing: 0; }
+    .pot-note { color: #c9d9cd; font-size: 11px; }
+    .pot-actions { position: relative; z-index: 1; margin-top: 20px; }
+    .pot-actions label { display: block; font-size: 11px; color: #c9d9cd; margin-bottom: 7px; }
+    .winner-row { display: flex; gap: 7px; }
+    .winner-select { min-width: 0; flex: 1; border: 0; border-radius: 9px; padding: 10px 11px; color: var(--ink); background: #fff; }
+    .winner-row .button { color: var(--green); background: #e8d6a9; padding: 10px 12px; font-size: 12px; white-space: nowrap; }
+    .next-round { width: 100%; margin-top: 10px; color: #dce8de; border: 1px solid #ffffff36; background: transparent; }
+    .next-round:hover { background: #ffffff0d; }
+    .side-panel { margin-top: 14px; box-shadow: none; }
+    .side-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .undo { border: 0; padding: 5px 0; color: #64766a; background: transparent; font-size: 11px; font-weight: 750; }
+    .undo:disabled { opacity: .4; cursor: default; }
+    .history { display: grid; gap: 0; }
+    .history-item { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #f0f0e9; font-size: 11px; }
+    .history-item span:first-child { color: #536057; }
+    .history-item time { color: #a3aaa3; white-space: nowrap; }
+    .empty-history { color: #99a198; font-size: 12px; padding: 5px 0 2px; }
+    .footer-note { text-align: center; color: #98a098; font-size: 11px; margin-top: 22px; }
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; color: white; background: #1e3027; border-radius: 11px; padding: 12px 17px; box-shadow: 0 10px 30px #10251c33; font-size: 13px; transition: .2s ease; z-index: 10; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 760px) {
+      .page { width: min(100% - 28px, 600px); padding-top: 18px; }
+      .topbar { margin-bottom: 32px; }
+      .hero { align-items: flex-start; flex-direction: column; gap: 16px; }
+      .hero .button { align-self: stretch; }
+      .layout { grid-template-columns: 1fr; }
+      .stats { gap: 8px; }
+      .stat { padding: 13px 12px; }
+      .stat-value { font-size: 20px; }
+      .players-panel, .side-panel { padding: 17px; }
+    }
+    @media (max-width: 430px) {
+      .save-note { font-size: 10px; }
+      .player-grid { grid-template-columns: 1fr; }
+      .setup-foot { align-items: stretch; flex-direction: column; }
+      .setup-foot .button { width: 100%; }
+      .setup-settings { align-items: flex-start; flex-direction: column; gap: 10px; }
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
-
-    <!-- 상단 네비게이션 바 -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
-                    <i class="fa-solid fa-plane-departure text-base"></i>
-                </div>
-                <div>
-                    <h1 class="text-lg font-bold text-slate-900 tracking-tight leading-none">트립플래너</h1>
-                    <span class="text-[11px] text-slate-500 font-medium">스마트 여행 일정 & 경비 플래너</span>
-                </div>
-            </div>
-
-            <!-- 유틸리티 액션 버튼들 -->
-            <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
-                <button onclick="loadSampleData()" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-brand-700 bg-brand-50 hover:bg-brand-100 rounded-lg transition flex items-center gap-1.5" title="원본 부산 일정을 다시 불러옵니다">
-                    <i class="fa-solid fa-rotate-left"></i>
-                    <span>원본 일정 복원</span>
-                </button>
-                <button onclick="exportJSON()" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1.5" title="일정 데이터를 JSON 파일로 백업">
-                    <i class="fa-solid fa-download"></i>
-                    <span class="hidden md:inline">백업(저장)</span>
-                </button>
-                <label class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1.5 cursor-pointer" title="백업된 JSON 파일 불러오기">
-                    <i class="fa-solid fa-upload"></i>
-                    <span class="hidden md:inline">불러오기</span>
-                    <input type="file" id="importFile" accept=".json" class="hidden" onchange="importJSON(event)">
-                </label>
-                <button onclick="window.print()" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1.5" title="인쇄 또는 PDF로 저장">
-                    <i class="fa-solid fa-print"></i>
-                    <span class="hidden sm:inline">인쇄 / PDF</span>
-                </button>
-                <button onclick="openResetModal()" class="p-2 text-xs sm:text-sm font-medium text-rose-600 hover:bg-rose-50 rounded-lg transition" title="전체 초기화">
-                    <i class="fa-solid fa-trash-can"></i>
-                </button>
-            </div>
-        </div>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">♠</div>
+        <div><div class="brand-name">섯다 칩판</div><div class="brand-caption">친구들과 쓰는 가상 칩 테이블</div></div>
+      </div>
+      <div class="save-note">이 기기에 자동 저장</div>
     </header>
 
-    <!-- 알림 토스트 메시지 영역 -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <section class="hero">
+      <div><div class="eyebrow">Seotda · chip table</div><h1>칩 걱정 없이,<br>판에 집중하기.</h1><p class="intro">이름을 등록하고 베팅할 칩을 눌러보세요.<br>한 기기에서 함께 보는 가벼운 점수판입니다.</p></div>
+      <button class="button button-soft" id="newGameButton" style="display:none">새 게임</button>
+    </section>
 
-    <!-- 메인 컨텐츠 영역 -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        
-        <!-- 1. 여행 기본 정보 설정 카드 -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 mb-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
-                <div class="flex items-center gap-2">
-                    <i class="fa-solid fa-suitcase-rolling text-brand-600"></i>
-                    <h2 class="text-base font-bold text-slate-800">여행 기본 설정</h2>
-                </div>
-                <span class="text-xs text-slate-400 no-print"><i class="fa-solid fa-circle-check text-emerald-500 mr-1"></i>모든 변경사항은 브라우저에 자동 저장됩니다</span>
-            </div>
+    <section class="card setup" id="setupView" aria-label="게임 준비">
+      <div class="section-head"><div><h2>친구들을 불러볼까요?</h2><div class="section-sub">최소 두 명을 등록하면 바로 시작할 수 있어요.</div></div></div>
+      <form class="form-row" id="addPlayerForm">
+        <input class="field" id="playerNameInput" maxlength="14" autocomplete="off" placeholder="플레이어 이름" aria-label="플레이어 이름">
+        <button class="button button-primary" type="submit">추가</button>
+      </form>
+      <div class="setup-settings"><label for="startingChipsInput">시작 칩 (1인당)</label><input class="number-field" id="startingChipsInput" type="number" min="1" step="10" value="1000"></div>
+      <ul class="players-list" id="setupPlayers"></ul>
+      <div class="setup-foot"><span class="hint">칩은 실제 돈이 아닌 게임용 점수예요.</span><button class="button button-primary" id="startGameButton">게임 시작하기</button></div>
+    </section>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <!-- 여행 제목 -->
-                <div class="lg:col-span-2">
-                    <label class="block text-xs font-semibold text-slate-500 mb-1.5">여행 제목</label>
-                    <input type="text" id="tripTitle" placeholder="예: 부산 1박 2일" 
-                        class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
-                        oninput="updateTripSettings()">
-                </div>
-
-                <!-- 출발일 -->
-                <div>
-                    <label class="block text-xs font-semibold text-slate-500 mb-1.5">출발일</label>
-                    <input type="date" id="startDate" 
-                        class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
-                        onchange="updateTripSettings()">
-                </div>
-
-                <!-- 인원수 -->
-                <div>
-                    <label class="block text-xs font-semibold text-slate-500 mb-1.5">여행 인원 (명)</label>
-                    <div class="relative">
-                        <input type="number" id="travelers" min="1" max="100" value="4"
-                            class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
-                            oninput="updateTripSettings()">
-                        <span class="absolute right-3.5 top-2 text-xs text-slate-400 font-medium">명</span>
-                    </div>
-                </div>
-
-                <!-- 통화 및 환율 설정 -->
-                <div>
-                    <label class="block text-xs font-semibold text-slate-500 mb-1.5">사용 통화</label>
-                    <select id="currency" 
-                        class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
-                        onchange="handleCurrencyChange()">
-                        <option value="KRW">🇰🇷 대한민국 원 (KRW)</option>
-                        <option value="JPY">🇯🇵 일본 엔 (JPY - 100엔 기준)</option>
-                        <option value="USD">🇺🇸 미국 달러 (USD)</option>
-                        <option value="EUR">🇪🇺 유럽 유로 (EUR)</option>
-                        <option value="VND">🇻🇳 베트남 동 (VND - 100동 기준)</option>
-                        <option value="TWD">🇹🇼 대만 달러 (TWD)</option>
-                        <option value="THB">🇹🇭 태국 바트 (THB)</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- 외화 선택 시 환율 입력 바 & 목표 예산 설정 -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mt-4 pt-4 border-t border-slate-100">
-                <!-- 목표 총 예산 (KRW 기준) -->
-                <div class="lg:col-span-2">
-                    <label class="block text-xs font-semibold text-slate-500 mb-1.5">목표 총 예산 (원화 KRW 기준)</label>
-                    <div class="relative">
-                        <span class="absolute left-3.5 top-2 text-sm text-slate-400 font-semibold">₩</span>
-                        <input type="number" id="targetBudget" step="10000" min="0" placeholder="예: 200000"
-                            class="w-full pl-8 pr-10 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
-                            oninput="updateTripSettings()">
-                        <span class="absolute right-3.5 top-2.5 text-xs text-slate-400">원</span>
-                    </div>
-                </div>
-
-                <!-- 환율 입력 칸 (KRW가 아닐 때 활성화) -->
-                <div id="exchangeRateBox" class="lg:col-span-3 hidden">
-                    <label class="block text-xs font-semibold text-brand-600 mb-1.5" id="exchangeRateLabel">적용 환율 (원화 환산용)</label>
-                    <div class="flex items-center gap-2">
-                        <div class="relative flex-1 max-w-xs">
-                            <input type="number" id="exchangeRate" step="0.01" min="0.01" value="900"
-                                class="w-full px-3.5 py-2 bg-brand-50/50 border border-brand-200 rounded-xl text-sm font-semibold text-brand-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
-                                oninput="updateTripSettings()">
-                            <span class="absolute right-3.5 top-2 text-xs text-brand-600 font-medium">원 (KRW)</span>
-                        </div>
-                        <span class="text-xs text-slate-500" id="exchangeHint">일정에 현지 통화로 입력하면 원화로 자동 환산됩니다.</span>
-                    </div>
-                </div>
-            </div>
+    <section class="dashboard" id="dashboardView" aria-label="섯다 칩 테이블">
+      <div class="stats">
+        <div class="stat"><div class="stat-label">참가자</div><div class="stat-value" id="playerCountStat">0 <span>명</span></div></div>
+        <div class="stat"><div class="stat-label">현재 판</div><div class="stat-value" id="roundStat">1 <span>판</span></div></div>
+        <div class="stat"><div class="stat-label">전체 칩</div><div class="stat-value" id="totalStat">0 <span>개</span></div></div>
+      </div>
+      <div class="layout">
+        <section class="card players-panel">
+          <div class="section-head" style="margin-bottom:0"><div><h2 class="panel-title">플레이어</h2><div class="section-sub">베팅할 칩 단위를 고르고 버튼을 누르세요.</div></div><button class="button button-soft button-small" id="addActivePlayer">+ 친구 추가</button></div>
+          <div class="chipbar" id="chipbar" aria-label="베팅 액수"></div>
+          <div class="player-grid" id="playerGrid"></div>
         </section>
+        <aside>
+          <section class="card pot-card">
+            <div class="pot-label">TABLE POT</div>
+            <div class="pot-amount" id="potAmount">0 <span>칩</span></div>
+            <div class="pot-note">플레이어가 건 칩이 모이는 곳</div>
+            <div class="pot-actions"><label for="winnerSelect">판돈 가져가기</label><div class="winner-row"><select class="winner-select" id="winnerSelect" aria-label="승자 선택"></select><button class="button" id="payoutButton">팟 지급</button></div><button class="button next-round" id="nextRoundButton">다음 판 시작&nbsp; →</button></div>
+          </section>
+          <section class="card side-panel">
+            <div class="side-head"><h2 class="panel-title">최근 기록</h2><button class="undo" id="undoButton">마지막 동작 되돌리기</button></div>
+            <div class="history" id="historyList"></div>
+          </section>
+        </aside>
+      </div>
+      <div class="footer-note">칩 기록은 현재 브라우저에 저장됩니다. 친구들과 한 화면에서 함께 사용하세요.</div>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-        <!-- 2. 메인 2단 그리드: 좌측 일정표(8컬럼) + 우측 실시간 경비 대시보드(4컬럼) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            
-            <!-- 좌측: 일자별 여행 일정 빌더 -->
-            <div class="lg:col-span-8 space-y-6 print-full">
-                <!-- 일자 탭 & 일차 추가 헤더 -->
-                <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
-                    <div class="flex items-center gap-2 flex-wrap" id="dayFilterTabs">
-                        <!-- JS로 일차 필터 버튼 렌더링 -->
-                    </div>
-                    <button onclick="addDay()" class="no-print px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>일차(Day) 추가</span>
-                    </button>
-                </div>
+  <script>
+    (() => {
+      const STORAGE_KEY = "seotda-chip-table-v1";
+      const denominations = [1, 5, 10, 50, 100, 500];
+      const blankState = () => ({ players: [], pot: 0, round: 1, startingChips: 1000, denomination: 10, roundBets: {}, folded: [], started: false, history: [], undoStack: [] });
+      let state = loadState();
+      let toastTimer;
 
-                <!-- 일자별 카드 컨테이너 -->
-                <div id="daysContainer" class="space-y-6">
-                    <!-- JS로 Day 카드 렌더링 -->
-                </div>
-            </div>
+      const $ = (id) => document.getElementById(id);
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (saved && Array.isArray(saved.players)) return { ...blankState(), ...saved };
+        } catch (_) {}
+        return blankState();
+      }
+      function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      function safeText(value) { return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]); }
+      function fmt(value) { return Number(value || 0).toLocaleString("ko-KR"); }
+      function recordUndo() {
+        state.undoStack.push(JSON.stringify({ players: state.players, pot: state.pot, round: state.round, startingChips: state.startingChips, denomination: state.denomination, roundBets: state.roundBets, folded: state.folded, started: state.started, history: state.history }));
+        if (state.undoStack.length > 30) state.undoStack.shift();
+      }
+      function log(text) {
+        const now = new Date();
+        state.history.unshift({ text, time: now.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }) });
+        state.history = state.history.slice(0, 12);
+      }
+      function toast(message) {
+        const el = $("toast"); el.textContent = message; el.classList.add("show");
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2100);
+      }
+      function render() {
+        $("setupView").style.display = state.started ? "none" : "block";
+        $("dashboardView").style.display = state.started ? "block" : "none";
+        $("newGameButton").style.display = state.started ? "inline-flex" : "none";
+        $("startingChipsInput").value = state.startingChips;
+        renderSetup();
+        if (state.started) renderDashboard();
+      }
+      function renderSetup() {
+        $("setupPlayers").innerHTML = state.players.map((player, index) => `<li class="setup-player"><span>${safeText(player.name)} <small>${fmt(state.startingChips)}칩</small></span><button class="remove" data-remove-setup="${index}" aria-label="${safeText(player.name)} 삭제">×</button></li>`).join("");
+        $("startGameButton").disabled = state.players.length < 2;
+        $("startGameButton").style.opacity = state.players.length < 2 ? ".55" : "1";
+      }
+      function renderDashboard() {
+        const total = state.players.reduce((sum, player) => sum + player.chips, 0) + state.pot;
+        $("playerCountStat").innerHTML = `${state.players.length} <span>명</span>`;
+        $("roundStat").innerHTML = `${fmt(state.round)} <span>판</span>`;
+        $("totalStat").innerHTML = `${fmt(total)} <span>개</span>`;
+        $("potAmount").innerHTML = `${fmt(state.pot)} <span>칩</span>`;
+        $("chipbar").innerHTML = `<span class="chipbar-label">베팅 액수</span>` + denominations.map((amount) => `<button class="chip-choice ${state.denomination === amount ? "active" : ""}" data-denom="${amount}" aria-pressed="${state.denomination === amount}">${amount}</button>`).join("") + `<input class="bet-amount" id="betAmountInput" type="number" min="1" step="1" value="${state.denomination}" aria-label="직접 입력할 베팅 액수" title="베팅 액수를 직접 입력">`;
+        const highestBet = Math.max(0, ...state.players.map((player) => Number(state.roundBets[player.id] || 0)));
+        $("playerGrid").innerHTML = state.players.map((player) => {
+          const ownBet = Number(state.roundBets[player.id] || 0);
+          const toCall = Math.max(0, highestBet - ownBet);
+          const isFolded = state.folded.includes(player.id);
+          const canAct = !isFolded && player.chips > 0;
+          return `<article class="player-card"><div class="player-top"><div><div class="player-name">${safeText(player.name)}</div><div class="player-caption">현재 보유 칩</div></div>${isFolded ? `<span class="folded-badge">다이</span>` : `<button class="remove" data-remove-active="${player.id}" title="플레이어 제거" aria-label="${safeText(player.name)} 제거">×</button>`}</div><div class="stack">${fmt(player.chips)} <span>칩</span></div><div class="player-round"><span>이번 판 베팅 <strong>${fmt(ownBet)}</strong></span><span>${toCall ? `맞출 금액 <strong>${fmt(toCall)}</strong>` : `현재 맞춰짐`}</span></div><div class="player-actions"><button class="button button-primary" data-call="${player.id}" ${!canAct || toCall <= 0 || toCall > player.chips ? "disabled" : ""}>맞추기 · ${fmt(toCall)}</button><button class="button button-soft" data-bet="${player.id}" ${!canAct || player.chips < state.denomination ? "disabled" : ""}>+${fmt(state.denomination)} 베팅</button><button class="button button-soft" data-allin="${player.id}" ${!canAct ? "disabled" : ""}>전액 베팅</button><button class="button button-fold" data-fold="${player.id}" ${isFolded || state.players.filter((item) => !state.folded.includes(item.id)).length <= 1 ? "disabled" : ""}>다이</button></div></article>`;
+        }).join("");
+        const eligibleWinners = state.players.filter((player) => !state.folded.includes(player.id));
+        $("winnerSelect").innerHTML = eligibleWinners.map((player) => `<option value="${player.id}">${safeText(player.name)}</option>`).join("");
+        $("payoutButton").disabled = state.pot <= 0 || eligibleWinners.length === 0;
+        $("payoutButton").style.opacity = state.pot <= 0 || eligibleWinners.length === 0 ? ".55" : "1";
+        $("undoButton").disabled = state.undoStack.length === 0;
+        $("historyList").innerHTML = state.history.length ? state.history.map((item) => `<div class="history-item"><span>${safeText(item.text)}</span><time>${safeText(item.time)}</time></div>`).join("") : `<div class="empty-history">아직 기록이 없습니다.</div>`;
+      }
+      function addPlayer(name) {
+        const clean = name.trim();
+        if (!clean) { toast("이름을 입력해 주세요."); return false; }
+        if (state.players.some((player) => player.name.toLowerCase() === clean.toLowerCase())) { toast("같은 이름이 이미 있어요."); return false; }
+        if (state.started) recordUndo();
+        const id = `${Date.now()}-${Math.random().toString(16).slice(2, 7)}`;
+        state.players.push({ id, name: clean, chips: state.started ? Number(state.startingChips) : 0 });
+        if (state.started) state.roundBets[id] = 0;
+        if (state.started) log(`${clean}님이 참가했어요 · ${fmt(state.startingChips)}칩`);
+        save(); render(); return true;
+      }
 
-            <!-- 우측: 실시간 경비 요약 대시보드 (스크롤 시 고정) -->
-            <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-22 print-full">
-                
-                <!-- 총 예상 경비 카드 -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                            <i class="fa-solid fa-wallet text-brand-600"></i>
-                            <span>실시간 예상 경비</span>
-                        </h3>
-                        <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600" id="totalItemsCount">총 0건</span>
-                    </div>
-
-                    <!-- 총액 및 1인당 금액 -->
-                    <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl p-5 text-white mb-5 shadow-md">
-                        <div class="text-xs text-slate-300 font-medium mb-1">총 예상 경비 (원화 환산)</div>
-                        <div class="text-2xl sm:text-3xl font-bold tracking-tight mb-1" id="totalCostKRW">₩ 0</div>
-                        <div class="text-xs text-brand-300 font-medium mb-4" id="totalCostForeign"></div>
-                        
-                        <div class="pt-3.5 border-t border-slate-700/80 flex items-center justify-between text-sm">
-                            <span class="text-slate-300 text-xs">1인당 예상 경비 (<span id="dashboardTravelers">4</span>명 기준)</span>
-                            <span class="font-bold text-emerald-400" id="perPersonCostKRW">₩ 0</span>
-                        </div>
-                    </div>
-
-                    <!-- 목표 예산 대비 진행률 -->
-                    <div id="budgetStatusBox" class="mb-6 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                        <div class="flex justify-between items-center text-xs mb-1.5">
-                            <span class="font-semibold text-slate-600">목표 예산 사용률</span>
-                            <span class="font-bold text-slate-800" id="budgetPercentText">0%</span>
-                        </div>
-                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mb-2">
-                            <div id="budgetProgressBar" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 0%"></div>
-                        </div>
-                        <div class="flex justify-between items-center text-xs">
-                            <span class="text-slate-500">목표: <span id="displayTargetBudget">₩ 0</span></span>
-                            <span class="font-semibold" id="remainingBudgetText">잔액: ₩ 0</span>
-                        </div>
-                    </div>
-
-                    <!-- 카테고리별 지출 분석 -->
-                    <div>
-                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">카테고리별 지출 비중</h4>
-                        <div id="categoryBreakdown" class="space-y-3">
-                            <!-- JS로 카테고리별 막대그래프 렌더링 -->
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 일자별 경비 요약 카드 -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
-                    <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-                        <i class="fa-solid fa-calendar-check text-brand-600"></i>
-                        <span>일차별 경비 요약</span>
-                    </h3>
-                    <div id="dailySummaryList" class="space-y-2.5 text-sm">
-                        <!-- JS로 일자별 합계 렌더링 -->
-                    </div>
-                </div>
-
-            </aside>
-        </div>
-    </main>
-
-    <!-- 일정 항목 추가/수정 모달 -->
-    <div id="itemModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden animate-fade-in">
-            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                <h3 class="text-base font-bold text-slate-800" id="modalTitle">새 일정 추가</h3>
-                <button onclick="closeItemModal()" class="text-slate-400 hover:text-slate-600 p-1">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            
-            <form id="itemForm" onsubmit="saveScheduleItem(event)" class="p-6 space-y-4">
-                <input type="hidden" id="editDayIndex">
-                <input type="hidden" id="editItemId">
-
-                <div class="grid grid-cols-2 gap-3">
-                    <!-- 시간 -->
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">시간</label>
-                        <input type="time" id="itemTime" required value="10:00"
-                            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                    </div>
-
-                    <!-- 카테고리 -->
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">카테고리</label>
-                        <select id="itemCategory" 
-                            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                            <option value="식비">🍽️ 식비</option>
-                            <option value="교통">🚇 교통</option>
-                            <option value="숙박">🏨 숙박</option>
-                            <option value="관광">📸 관광/액티비티</option>
-                            <option value="쇼핑">🛍️ 쇼핑</option>
-                            <option value="기타">🎸 기타</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- 장소 및 활동명 -->
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">장소 또는 활동명 <span class="text-rose-500">*</span></label>
-                    <input type="text" id="itemPlace" required placeholder="예: 부전시장 탐방"
-                        class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                </div>
-
-                <!-- 예상 비용 -->
-                <div>
-                    <div class="flex justify-between items-center mb-1">
-                        <label class="block text-xs font-semibold text-slate-600">예상 비용 (<span id="modalCurrencyLabel">KRW</span>)</label>
-                        <span class="text-[11px] text-brand-600 font-medium" id="modalConvertedPreview"></span>
-                    </div>
-                    <div class="relative">
-                        <input type="number" id="itemCost" min="0" step="any" placeholder="0"
-                            class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                            oninput="updateModalCostPreview()">
-                    </div>
-                    <!-- 빠른 금액 버튼 -->
-                    <div class="flex gap-1.5 mt-2 flex-wrap" id="quickAmountButtons">
-                        <!-- JS로 통화에 맞는 빠른 금액 추가 버튼 생성 -->
-                    </div>
-                </div>
-
-                <!-- 메모 -->
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">메모 (예약번호, 팁 등)</label>
-                    <textarea id="itemMemo" rows="2" placeholder="예: 수험표 지참 필수"
-                        class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
-                </div>
-
-                <div class="pt-2 flex items-center justify-end gap-2">
-                    <button type="button" onclick="closeItemModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition">취소</button>
-                    <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm transition">저장하기</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- 초기화 확인 커스텀 모달 -->
-    <div id="resetModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center">
-            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4 text-xl">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-            </div>
-            <h3 class="text-lg font-bold text-slate-900 mb-2">일정을 모두 초기화할까요?</h3>
-            <p class="text-sm text-slate-500 mb-6">작성하신 모든 여행 일정과 경비 내역이 삭제됩니다.</p>
-            <div class="flex gap-2 justify-center">
-                <button onclick="closeResetModal()" class="flex-1 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">취소</button>
-                <button onclick="confirmReset()" class="flex-1 py-2.5 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition">전체 삭제</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 일차 삭제 확인 커스텀 모달 -->
-    <div id="deleteDayModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center">
-            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4 text-xl">
-                <i class="fa-solid fa-calendar-xmark"></i>
-            </div>
-            <h3 class="text-lg font-bold text-slate-900 mb-2" id="deleteDayTitle">이 일차를 삭제할까요?</h3>
-            <p class="text-sm text-slate-500 mb-6">해당 날짜에 등록된 모든 세부 일정도 함께 삭제됩니다.</p>
-            <div class="flex gap-2 justify-center">
-                <button onclick="closeDeleteDayModal()" class="flex-1 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">취소</button>
-                <button onclick="confirmDeleteDay()" class="flex-1 py-2.5 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition">삭제하기</button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // ==========================================
-        // 1. 상태 관리 및 기본 상수 설정
-        // ==========================================
-        const STORAGE_KEY = 'busan_trip_planner_2026_12_16';
-
-        const CURRENCY_CONFIG = {
-            KRW: { symbol: '₩', name: 'KRW (원)', unit: 1, defaultRate: 1, quickAmounts: [10000, 30000, 50000, 100000] },
-            JPY: { symbol: '¥', name: 'JPY (엔)', unit: 100, defaultRate: 905, quickAmounts: [1000, 3000, 5000, 10000] },
-            USD: { symbol: '$', name: 'USD (달러)', unit: 1, defaultRate: 1380, quickAmounts: [10, 20, 50, 100] },
-            EUR: { symbol: '€', name: 'EUR (유로)', unit: 1, defaultRate: 1490, quickAmounts: [10, 20, 50, 100] },
-            VND: { symbol: '₫', name: 'VND (동)', unit: 100, defaultRate: 5.5, quickAmounts: [50000, 100000, 300000, 500000] },
-            TWD: { symbol: 'NT$', name: 'TWD (대만달러)', unit: 1, defaultRate: 43, quickAmounts: [100, 300, 500, 1000] },
-            THB: { symbol: '฿', name: 'THB (바트)', unit: 1, defaultRate: 40, quickAmounts: [100, 300, 500, 1000] }
-        };
-
-        const CATEGORY_STYLES = {
-            '식비': { icon: 'fa-utensils', color: 'bg-orange-500', badgeBg: 'bg-orange-50', badgeText: 'text-orange-700', border: 'border-orange-200' },
-            '교통': { icon: 'fa-train-subway', color: 'bg-blue-500', badgeBg: 'bg-blue-50', badgeText: 'text-blue-700', border: 'border-blue-200' },
-            '숙박': { icon: 'fa-bed', color: 'bg-indigo-500', badgeBg: 'bg-indigo-50', badgeText: 'text-indigo-700', border: 'border-indigo-200' },
-            '관광': { icon: 'fa-camera', color: 'bg-emerald-500', badgeBg: 'bg-emerald-50', badgeText: 'text-emerald-700', border: 'border-emerald-200' },
-            '쇼핑': { icon: 'fa-bag-shopping', color: 'bg-pink-500', badgeBg: 'bg-pink-50', badgeText: 'text-pink-700', border: 'border-pink-200' },
-            '기타': { icon: 'fa-ellipsis', color: 'bg-slate-500', badgeBg: 'bg-slate-100', badgeText: 'text-slate-700', border: 'border-slate-200' }
-        };
-
-        // 기본 embedded 일정 데이터 (부산 1박 2일)
-        const DEFAULT_TRIP_DATA = {
-            "title": "부산 1박 2일",
-            "startDate": "2026-12-16",
-            "travelers": 4,
-            "currency": "KRW",
-            "exchangeRate": 1,
-            "targetBudget": 200000,
-            "selectedDayFilter": "ALL",
-            "days": [
-                {
-                    "id": "sample-day-1",
-                    "items": [
-                        {
-                            "id": "s-1",
-                            "time": "06:24",
-                            "category": "교통",
-                            "place": "순천역 출발",
-                            "cost": 12400,
-                            "memo": "부전역까지 이동(3시간 8분 소요)"
-                        },
-                        {
-                            "id": "s-2",
-                            "time": "09:32",
-                            "category": "식비",
-                            "place": "부전시장 탐방",
-                            "cost": 20000,
-                            "memo": ""
-                        },
-                        {
-                            "id": "item-1796301192169",
-                            "time": "11:00",
-                            "category": "숙박",
-                            "place": "숙소 짐 보관(유니크 스테이)",
-                            "cost": 25400,
-                            "memo": ""
-                        },
-                        {
-                            "id": "item-1796301233952",
-                            "time": "11:10",
-                            "category": "관광",
-                            "place": "삼정타워 & 점핑배틀(서면)",
-                            "cost": 20000,
-                            "memo": ""
-                        },
-                        {
-                            "id": "item-1796303101946",
-                            "time": "15:00",
-                            "category": "숙박",
-                            "place": "숙소 체크인",
-                            "cost": 0,
-                            "memo": "40~50분 가량 휴식"
-                        },
-                        {
-                            "id": "item-1796302068824",
-                            "time": "16:00",
-                            "category": "쇼핑",
-                            "place": "롯데백화점 부산 본점",
-                            "cost": 0,
-                            "memo": ""
-                        },
-                        {
-                            "id": "item-1796301657203",
-                            "time": "17:50",
-                            "category": "교통",
-                            "place": "숙소 출발",
-                            "cost": 2500,
-                            "memo": "광안리 도착"
-                        },
-                        {
-                            "id": "item-1796301682986",
-                            "time": "21:00",
-                            "category": "교통",
-                            "place": "광안리 출발",
-                            "cost": 2500,
-                            "memo": "숙소 도착"
-                        },
-                        {
-                            "id": "item-1796301914292",
-                            "time": "21:20",
-                            "category": "식비",
-                            "place": "서면 젊음의 거리 & 전포카페거리",
-                            "cost": 20000,
-                            "memo": ""
-                        }
-                    ]
-                },
-                {
-                    "id": "sample-day-2",
-                    "items": [
-                        {
-                            "id": "item-1796300493562",
-                            "time": "09:00",
-                            "category": "교통",
-                            "place": "숙소 출발",
-                            "cost": 1800,
-                            "memo": "롯데월드 도착"
-                        },
-                        {
-                            "id": "item-1796300764404",
-                            "time": "10:00",
-                            "category": "관광",
-                            "place": "롯데월드",
-                            "cost": 20000,
-                            "memo": "수험표 지참 필수(수험표 할인)"
-                        },
-                        {
-                            "id": "item-1796300468452",
-                            "time": "16:30",
-                            "category": "교통",
-                            "place": "롯데월드 출발",
-                            "cost": 1800,
-                            "memo": "벡스코역 도착 /\n4시 10분쯤 롯데월드에서 퇴실"
-                        },
-                        {
-                            "id": "item-1796303795792",
-                            "time": "17:00",
-                            "category": "관광",
-                            "place": "벡스코역 일대 탐방",
-                            "cost": 20000,
-                            "memo": "뮤지엄 원, APEC나루공원, 신세계백화점 센텀시티점, 면옥향천, 상생라멘 등"
-                        },
-                        {
-                            "id": "item-1796303744033",
-                            "time": "19:10",
-                            "category": "교통",
-                            "place": "벡스코역 출발",
-                            "cost": 1800,
-                            "memo": "부산서부사상버스터미널 도착"
-                        },
-                        {
-                            "id": "item-1796300203822",
-                            "time": "20:30",
-                            "category": "교통",
-                            "place": "부산서부사상버스터미널 출발",
-                            "cost": 20000,
-                            "memo": "순천신대CGV도착(2시간 20분 소요)"
-                        }
-                    ]
-                }
-            ]
-        };
-
-        let appState = JSON.parse(JSON.stringify(DEFAULT_TRIP_DATA));
-        let dayIndexToDelete = null;
-
-        // ==========================================
-        // 2. 초기화 및 LocalStorage 연동
-        // ==========================================
-        window.addEventListener('DOMContentLoaded', () => {
-            loadFromStorage();
-            syncSettingsUI();
-            renderAll();
+      $("addPlayerForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (addPlayer($("playerNameInput").value)) $("playerNameInput").value = "";
+        $("playerNameInput").focus();
+      });
+      $("startingChipsInput").addEventListener("change", (event) => {
+        const value = Math.floor(Number(event.target.value));
+        if (!Number.isFinite(value) || value < 1) { event.target.value = state.startingChips; toast("시작 칩은 1 이상으로 입력해 주세요."); return; }
+        state.startingChips = value; save(); renderSetup();
+      });
+      $("setupPlayers").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-remove-setup]");
+        if (!button) return;
+        state.players.splice(Number(button.dataset.removeSetup), 1); save(); render();
+      });
+      $("startGameButton").addEventListener("click", () => {
+        if (state.players.length < 2) { toast("두 명 이상 등록해 주세요."); return; }
+        state.players.forEach((player) => player.chips = Number(state.startingChips));
+        state.started = true; state.pot = 0; state.round = 1; state.roundBets = {}; state.folded = []; state.history = []; state.undoStack = [];
+        state.players.forEach((player) => state.roundBets[player.id] = 0);
+        log(`게임 시작 · 1인당 ${fmt(state.startingChips)}칩`); save(); render();
+      });
+      $("newGameButton").addEventListener("click", () => {
+        if (!confirm("현재 게임 기록을 지우고 새 게임을 만들까요?")) return;
+        state = blankState(); save(); render(); $("playerNameInput").focus();
+      });
+      $("addActivePlayer").addEventListener("click", () => {
+        const name = prompt("추가할 플레이어 이름을 입력하세요.");
+        if (name !== null) addPlayer(name);
+      });
+      $("chipbar").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-denom]"); if (!button) return;
+        state.denomination = Number(button.dataset.denom); save(); renderDashboard();
+      });
+      $("chipbar").addEventListener("change", (event) => {
+        if (event.target.id !== "betAmountInput") return;
+        const value = Math.floor(Number(event.target.value));
+        if (!Number.isFinite(value) || value < 1) { event.target.value = state.denomination; toast("베팅 액수는 1 이상으로 입력해 주세요."); return; }
+        state.denomination = value; save();
+        $("chipbar").querySelectorAll("[data-denom]").forEach((button) => {
+          const selected = Number(button.dataset.denom) === value;
+          button.classList.toggle("active", selected); button.setAttribute("aria-pressed", String(selected));
         });
-
-        function loadFromStorage() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    appState = { ...appState, ...parsed };
-                }
-            } catch (e) {
-                console.error('저장된 데이터를 불러오는 중 오류 발생:', e);
-            }
+        $("playerGrid").querySelectorAll("[data-bet]").forEach((button) => {
+          const player = state.players.find((item) => item.id === button.dataset.bet);
+          if (!player) return;
+          button.textContent = `+${fmt(value)} 베팅`;
+          button.disabled = state.folded.includes(player.id) || player.chips < value;
+        });
+      });
+      $("playerGrid").addEventListener("click", (event) => {
+        const betButton = event.target.closest("[data-bet]");
+        const allButton = event.target.closest("[data-allin]");
+        const callButton = event.target.closest("[data-call]");
+        const foldButton = event.target.closest("[data-fold]");
+        const removeButton = event.target.closest("[data-remove-active]");
+        if (betButton || allButton || callButton) {
+          const id = (betButton || allButton || callButton).dataset[betButton ? "bet" : allButton ? "allin" : "call"];
+          const player = state.players.find((item) => item.id === id); if (!player) return;
+          const highestBet = Math.max(0, ...state.players.map((item) => Number(state.roundBets[item.id] || 0)));
+          const amount = betButton ? state.denomination : allButton ? player.chips : Math.max(0, highestBet - Number(state.roundBets[player.id] || 0));
+          if (amount > player.chips || amount <= 0) { toast("보유 칩이 부족해요."); return; }
+          recordUndo(); player.chips -= amount; state.pot += amount; state.roundBets[player.id] = Number(state.roundBets[player.id] || 0) + amount; log(`${player.name} · ${fmt(amount)}칩 ${callButton ? "콜" : "베팅"}`); save(); renderDashboard();
+        } else if (foldButton) {
+          const player = state.players.find((item) => item.id === foldButton.dataset.fold); if (!player) return;
+          const activePlayers = state.players.filter((item) => !state.folded.includes(item.id));
+          if (activePlayers.length <= 1) { toast("마지막 남은 플레이어는 다이할 수 없어요."); return; }
+          recordUndo(); state.folded.push(player.id); log(`${player.name} · 다이`); save(); renderDashboard();
+        } else if (removeButton) {
+          const player = state.players.find((item) => item.id === removeButton.dataset.removeActive); if (!player) return;
+          if (player.chips !== 0) { toast("보유 칩을 먼저 베팅하거나 회수해 주세요."); return; }
+          if (state.players.length <= 2) { toast("게임을 계속하려면 두 명 이상 필요해요."); return; }
+          if (!confirm(`${player.name}님을 게임에서 제거할까요?`)) return;
+          recordUndo(); state.players = state.players.filter((item) => item.id !== player.id); delete state.roundBets[player.id]; log(`${player.name}님이 나갔어요`); save(); renderDashboard();
         }
-
-        function saveToStorage() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            } catch (e) {
-                console.error('데이터 저장 중 오류 발생:', e);
-            }
-        }
-
-        // ==========================================
-        // 3. 통화 및 환율 계산 유틸리티
-        // ==========================================
-        function convertToKRW(amount) {
-            const num = parseFloat(amount) || 0;
-            if (appState.currency === 'KRW') return Math.round(num);
-            const config = CURRENCY_CONFIG[appState.currency];
-            const rate = parseFloat(appState.exchangeRate) || config.defaultRate;
-            return Math.round((num / config.unit) * rate);
-        }
-
-        function formatKRW(amount) {
-            return '₩ ' + Math.round(amount).toLocaleString('ko-KR');
-        }
-
-        function formatForeign(amount) {
-            const config = CURRENCY_CONFIG[appState.currency];
-            const num = parseFloat(amount) || 0;
-            return `${config.symbol} ${num.toLocaleString('ko-KR')}`;
-        }
-
-        // ==========================================
-        // 4. 여행 기본 설정 업데이트 핸들러
-        // ==========================================
-        function syncSettingsUI() {
-            document.getElementById('tripTitle').value = appState.title;
-            document.getElementById('startDate').value = appState.startDate;
-            document.getElementById('travelers').value = appState.travelers;
-            document.getElementById('currency').value = appState.currency;
-            document.getElementById('targetBudget').value = appState.targetBudget || '';
-
-            const rateBox = document.getElementById('exchangeRateBox');
-            if (appState.currency === 'KRW') {
-                rateBox.classList.add('hidden');
-            } else {
-                rateBox.classList.remove('hidden');
-                const config = CURRENCY_CONFIG[appState.currency];
-                document.getElementById('exchangeRateLabel').textContent = `적용 환율 (${config.unit} ${appState.currency} 기준)`;
-                document.getElementById('exchangeRate').value = appState.exchangeRate;
-            }
-        }
-
-        function handleCurrencyChange() {
-            const newCurrency = document.getElementById('currency').value;
-            appState.currency = newCurrency;
-            appState.exchangeRate = CURRENCY_CONFIG[newCurrency].defaultRate;
-            syncSettingsUI();
-            saveToStorage();
-            renderAll();
-            showToast(`통화가 ${CURRENCY_CONFIG[newCurrency].name}(으)로 변경되었습니다.`);
-        }
-
-        function updateTripSettings() {
-            appState.title = document.getElementById('tripTitle').value;
-            appState.startDate = document.getElementById('startDate').value;
-            appState.travelers = Math.max(1, parseInt(document.getElementById('travelers').value) || 1);
-            appState.targetBudget = Math.max(0, parseFloat(document.getElementById('targetBudget').value) || 0);
-            
-            if (appState.currency !== 'KRW') {
-                appState.exchangeRate = Math.max(0.01, parseFloat(document.getElementById('exchangeRate').value) || CURRENCY_CONFIG[appState.currency].defaultRate);
-            }
-
-            saveToStorage();
-            renderAll();
-        }
-
-        // 출발일 기준 Day N의 날짜 문자열 계산
-        function getFormattedDayDate(dayIndex) {
-            if (!appState.startDate) return '';
-            const base = new Date(appState.startDate);
-            if (isNaN(base.getTime())) return '';
-            base.setDate(base.getDate() + dayIndex);
-            const month = base.getMonth() + 1;
-            const date = base.getDate();
-            const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
-            const weekday = weekdays[base.getDay()];
-            return `${month}월 ${date}일 (${weekday})`;
-        }
-
-        // ==========================================
-        // 5. 일자(Day) 및 세부 일정 CRUD
-        // ==========================================
-        function addDay() {
-            const newDay = {
-                id: 'day-' + Date.now(),
-                items: []
-            };
-            appState.days.push(newDay);
-            appState.selectedDayFilter = 'ALL';
-            saveToStorage();
-            renderAll();
-            showToast(`Day ${appState.days.length} 일정이 추가되었습니다.`);
-        }
-
-        function requestDeleteDay(index) {
-            if (appState.days.length <= 1) {
-                showToast('최소 1일 이상의 일정이 필요합니다.', 'error');
-                return;
-            }
-            dayIndexToDelete = index;
-            document.getElementById('deleteDayTitle').textContent = `Day ${index + 1} 일정을 삭제할까요?`;
-            const modal = document.getElementById('deleteDayModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeDeleteDayModal() {
-            dayIndexToDelete = null;
-            const modal = document.getElementById('deleteDayModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function confirmDeleteDay() {
-            if (dayIndexToDelete !== null) {
-                appState.days.splice(dayIndexToDelete, 1);
-                if (appState.selectedDayFilter !== 'ALL' && appState.selectedDayFilter >= appState.days.length) {
-                    appState.selectedDayFilter = 'ALL';
-                }
-                saveToStorage();
-                renderAll();
-                showToast('선택한 일차가 삭제되었습니다.');
-            }
-            closeDeleteDayModal();
-        }
-
-        function setDayFilter(filter) {
-            appState.selectedDayFilter = filter;
-            renderDayTabs();
-            renderDays();
-        }
-
-        // 일정 모달 열기 (추가 & 수정 겸용)
-        function openItemModal(dayIndex, itemId = null) {
-            const modal = document.getElementById('itemModal');
-            document.getElementById('editDayIndex').value = dayIndex;
-            document.getElementById('editItemId').value = itemId || '';
-
-            const config = CURRENCY_CONFIG[appState.currency];
-            document.getElementById('modalCurrencyLabel').textContent = config.name;
-
-            // 빠른 금액 버튼 렌더링
-            const quickContainer = document.getElementById('quickAmountButtons');
-            quickContainer.innerHTML = config.quickAmounts.map(amt => `
-                <button type="button" onclick="addQuickAmount(${amt})" 
-                    class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">
-                    +${amt.toLocaleString()}
-                </button>
-            `).join('') + `
-                <button type="button" onclick="document.getElementById('itemCost').value=''; updateModalCostPreview();" 
-                    class="px-2.5 py-1 text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg transition">
-                    초기화
-                </button>
-            `;
-
-            if (itemId) {
-                const item = appState.days[dayIndex].items.find(i => i.id === itemId);
-                document.getElementById('modalTitle').textContent = `Day ${dayIndex + 1} 일정 수정`;
-                document.getElementById('itemTime').value = item.time;
-                document.getElementById('itemCategory').value = item.category;
-                document.getElementById('itemPlace').value = item.place;
-                document.getElementById('itemCost').value = item.cost || '';
-                document.getElementById('itemMemo').value = item.memo || '';
-            } else {
-                document.getElementById('modalTitle').textContent = `Day ${dayIndex + 1} 새 일정 추가`;
-                const existingItems = appState.days[dayIndex].items;
-                let defaultTime = '10:00';
-                if (existingItems.length > 0) {
-                    const lastTime = existingItems[existingItems.length - 1].time;
-                    const [h, m] = lastTime.split(':').map(Number);
-                    const nextH = Math.min(23, h + 1);
-                    defaultTime = `${String(nextH).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-                }
-                document.getElementById('itemTime').value = defaultTime;
-                document.getElementById('itemCategory').value = '식비';
-                document.getElementById('itemPlace').value = '';
-                document.getElementById('itemCost').value = '';
-                document.getElementById('itemMemo').value = '';
-            }
-
-            updateModalCostPreview();
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            setTimeout(() => document.getElementById('itemPlace').focus(), 50);
-        }
-
-        function closeItemModal() {
-            const modal = document.getElementById('itemModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function addQuickAmount(amt) {
-            const input = document.getElementById('itemCost');
-            const current = parseFloat(input.value) || 0;
-            input.value = current + amt;
-            updateModalCostPreview();
-        }
-
-        function updateModalCostPreview() {
-            const previewEl = document.getElementById('modalConvertedPreview');
-            if (appState.currency === 'KRW') {
-                previewEl.textContent = '';
-                return;
-            }
-            const val = parseFloat(document.getElementById('itemCost').value) || 0;
-            const krw = convertToKRW(val);
-            previewEl.textContent = `≈ ${formatKRW(krw)}`;
-        }
-
-        function saveScheduleItem(event) {
-            event.preventDefault();
-            const dayIndex = parseInt(document.getElementById('editDayIndex').value);
-            const itemId = document.getElementById('editItemId').value;
-
-            const newItemData = {
-                id: itemId || 'item-' + Date.now(),
-                time: document.getElementById('itemTime').value,
-                category: document.getElementById('itemCategory').value,
-                place: document.getElementById('itemPlace').value.trim(),
-                cost: Math.max(0, parseFloat(document.getElementById('itemCost').value) || 0),
-                memo: document.getElementById('itemMemo').value.trim()
-            };
-
-            if (itemId) {
-                const idx = appState.days[dayIndex].items.findIndex(i => i.id === itemId);
-                if (idx !== -1) appState.days[dayIndex].items[idx] = newItemData;
-                showToast('일정이 수정되었습니다.');
-            } else {
-                appState.days[dayIndex].items.push(newItemData);
-                showToast('새 일정이 추가되었습니다.');
-            }
-
-            // 시간순 자동 정렬
-            appState.days[dayIndex].items.sort((a, b) => a.time.localeCompare(b.time));
-
-            saveToStorage();
-            closeItemModal();
-            renderAll();
-        }
-
-        function deleteScheduleItem(dayIndex, itemId) {
-            appState.days[dayIndex].items = appState.days[dayIndex].items.filter(i => i.id !== itemId);
-            saveToStorage();
-            renderAll();
-            showToast('일정 항목이 삭제되었습니다.');
-        }
-
-        // ==========================================
-        // 6. 전체 UI 렌더링 함수
-        // ==========================================
-        function renderAll() {
-            renderDayTabs();
-            renderDays();
-            renderDashboard();
-        }
-
-        function renderDayTabs() {
-            const container = document.getElementById('dayFilterTabs');
-            let html = `
-                <button onclick="setDayFilter('ALL')" 
-                    class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition ${appState.selectedDayFilter === 'ALL' ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-                    전체 보기 (${appState.days.length}일)
-                </button>
-            `;
-
-            appState.days.forEach((day, idx) => {
-                const isActive = appState.selectedDayFilter === idx;
-                html += `
-                    <button onclick="setDayFilter(${idx})" 
-                        class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition ${isActive ? 'bg-brand-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-                        Day ${idx + 1}
-                    </button>
-                `;
-            });
-
-            container.innerHTML = html;
-        }
-
-        function renderDays() {
-            const container = document.getElementById('daysContainer');
-            let html = '';
-
-            appState.days.forEach((day, dayIndex) => {
-                if (appState.selectedDayFilter !== 'ALL' && appState.selectedDayFilter !== dayIndex) {
-                    return;
-                }
-
-                const dateStr = getFormattedDayDate(dayIndex);
-                const dayTotalForeign = day.items.reduce((sum, item) => sum + (parseFloat(item.cost) || 0), 0);
-                const dayTotalKRW = convertToKRW(dayTotalForeign);
-
-                html += `
-                    <div class="day-card bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-                        <!-- 일차 카드 헤더 -->
-                        <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-3">
-                                <span class="px-3 py-1 rounded-lg bg-brand-600 text-white text-xs sm:text-sm font-bold tracking-wide">
-                                    DAY ${dayIndex + 1}
-                                </span>
-                                ${dateStr ? `<span class="text-sm font-semibold text-slate-600">${dateStr}</span>` : ''}
-                            </div>
-                            
-                            <div class="flex items-center gap-3">
-                                <div class="text-right">
-                                    <span class="text-xs text-slate-400 mr-1">일차 소계</span>
-                                    <span class="text-sm font-bold text-slate-800">${formatKRW(dayTotalKRW)}</span>
-                                    ${appState.currency !== 'KRW' ? `<span class="text-xs text-brand-600 font-medium ml-1">(${formatForeign(dayTotalForeign)})</span>` : ''}
-                                </div>
-                                <button onclick="requestDeleteDay(${dayIndex})" class="no-print text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition" title="이 일차 삭제">
-                                    <i class="fa-solid fa-trash-can text-sm"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- 일정 타임라인 리스트 -->
-                        <div class="p-5">
-                            ${day.items.length === 0 ? `
-                                <div class="text-center py-8 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50">
-                                    <p class="text-sm text-slate-400 mb-3">아직 등록된 세부 일정이 없습니다.</p>
-                                    <button onclick="openItemModal(${dayIndex})" class="no-print px-4 py-2 bg-white border border-slate-200 hover:border-brand-500 hover:text-brand-600 text-slate-700 text-xs font-semibold rounded-xl shadow-2xs transition">
-                                        <i class="fa-solid fa-plus mr-1"></i> 첫 일정 추가하기
-                                    </button>
-                                </div>
-                            ` : `
-                                <div class="relative border-l-2 border-slate-200 ml-3 sm:ml-4 space-y-4 pb-2">
-                                    ${day.items.map(item => renderScheduleItemRow(dayIndex, item)).join('')}
-                                </div>
-                                <div class="mt-4 pt-3 border-t border-slate-100 flex justify-center no-print">
-                                    <button onclick="openItemModal(${dayIndex})" class="w-full sm:w-auto px-4 py-2 bg-slate-50 hover:bg-brand-50 text-slate-600 hover:text-brand-700 border border-slate-200/80 hover:border-brand-200 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5">
-                                        <i class="fa-solid fa-plus"></i>
-                                        <span>Day ${dayIndex + 1} 일정 추가</span>
-                                    </button>
-                                </div>
-                            `}
-                        </div>
-                    </div>
-                `;
-            });
-
-            container.innerHTML = html;
-        }
-
-        function renderScheduleItemRow(dayIndex, item) {
-            const catStyle = CATEGORY_STYLES[item.category] || CATEGORY_STYLES['기타'];
-            const costKRW = convertToKRW(item.cost);
-            const formattedMemo = escapeHTML(item.memo).replace(/\n/g, '<br>');
-
-            return `
-                <div class="relative pl-6 sm:pl-7 group">
-                    <!-- 타임라인 도트 -->
-                    <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-white border-2 border-brand-500 group-hover:scale-110 transition"></div>
-                    
-                    <div class="bg-white hover:bg-slate-50/80 border border-slate-200/90 rounded-xl p-3.5 sm:p-4 transition shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="space-y-1 flex-1 min-w-0">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="text-xs font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md font-mono">
-                                    ${item.time}
-                                </span>
-                                <span class="text-xs font-semibold px-2 py-0.5 rounded-md border ${catStyle.badgeBg} ${catStyle.badgeText} ${catStyle.border} flex items-center gap-1">
-                                    <i class="fa-solid ${catStyle.icon} text-[10px]"></i>
-                                    ${item.category}
-                                </span>
-                                <h4 class="text-sm sm:text-base font-bold text-slate-800 truncate">${escapeHTML(item.place)}</h4>
-                            </div>
-                            ${item.memo ? `<p class="text-xs text-slate-500 pl-0.5 leading-relaxed"><i class="fa-regular fa-note-sticky mr-1 text-slate-400"></i>${formattedMemo}</p>` : ''}
-                        </div>
-
-                        <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-                            <div class="text-left sm:text-right">
-                                <div class="text-sm font-bold text-slate-900">
-                                    ${item.cost > 0 ? formatKRW(costKRW) : '<span class="text-slate-400 font-normal text-xs">무료 / 비용없음</span>'}
-                                </div>
-                                ${item.cost > 0 && appState.currency !== 'KRW' ? `<div class="text-[11px] text-brand-600 font-medium">${formatForeign(item.cost)}</div>` : ''}
-                            </div>
-
-                            <!-- 수정/삭제 버튼 -->
-                            <div class="flex items-center gap-1 no-print">
-                                <button onclick="openItemModal(${dayIndex}, '${item.id}')" class="p-2 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition" title="수정">
-                                    <i class="fa-solid fa-pen text-xs"></i>
-                                </button>
-                                <button onclick="deleteScheduleItem(${dayIndex}, '${item.id}')" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="삭제">
-                                    <i class="fa-solid fa-xmark text-sm"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        // ==========================================
-        // 7. 실시간 경비 대시보드 렌더링
-        // ==========================================
-        function renderDashboard() {
-            let totalForeign = 0;
-            let totalItems = 0;
-            const categoryTotalsKRW = {
-                '식비': 0, '교통': 0, '숙박': 0, '관광': 0, '쇼핑': 0, '기타': 0
-            };
-
-            appState.days.forEach(day => {
-                day.items.forEach(item => {
-                    const cost = parseFloat(item.cost) || 0;
-                    totalForeign += cost;
-                    totalItems++;
-                    const krw = convertToKRW(cost);
-                    if (categoryTotalsKRW.hasOwnProperty(item.category)) {
-                        categoryTotalsKRW[item.category] += krw;
-                    } else {
-                        categoryTotalsKRW['기타'] += krw;
-                    }
-                });
-            });
-
-            const totalKRW = convertToKRW(totalForeign);
-            const travelers = Math.max(1, appState.travelers);
-            const perPersonKRW = Math.round(totalKRW / travelers);
-
-            // 상단 요약 카드 수치 업데이트
-            document.getElementById('totalItemsCount').textContent = `총 ${totalItems}건`;
-            document.getElementById('totalCostKRW').textContent = formatKRW(totalKRW);
-            
-            const foreignEl = document.getElementById('totalCostForeign');
-            if (appState.currency !== 'KRW') {
-                foreignEl.textContent = `현지 통화 합계: ${formatForeign(totalForeign)}`;
-                foreignEl.classList.remove('hidden');
-            } else {
-                foreignEl.textContent = '';
-                foreignEl.classList.add('hidden');
-            }
-
-            document.getElementById('dashboardTravelers').textContent = travelers;
-            document.getElementById('perPersonCostKRW').textContent = formatKRW(perPersonKRW);
-
-            // 목표 예산 대비 진행률 업데이트
-            const target = appState.targetBudget || 0;
-            const progressBar = document.getElementById('budgetProgressBar');
-            const percentText = document.getElementById('budgetPercentText');
-            const remainingText = document.getElementById('remainingBudgetText');
-            document.getElementById('displayTargetBudget').textContent = formatKRW(target);
-
-            if (target > 0) {
-                const percent = Math.round((totalKRW / target) * 100);
-                const clampedPercent = Math.min(100, percent);
-                progressBar.style.width = `${clampedPercent}%`;
-                percentText.textContent = `${percent}%`;
-
-                const diff = target - totalKRW;
-                if (diff >= 0) {
-                    progressBar.className = 'h-full bg-brand-600 rounded-full transition-all duration-300';
-                    remainingText.className = 'font-semibold text-emerald-600';
-                    remainingText.textContent = `잔액: ${formatKRW(diff)}`;
-                } else {
-                    progressBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-300';
-                    remainingText.className = 'font-semibold text-rose-600';
-                    remainingText.textContent = `예산 초과: +${formatKRW(Math.abs(diff))}`;
-                }
-            } else {
-                progressBar.style.width = '0%';
-                percentText.textContent = '-';
-                remainingText.className = 'font-medium text-slate-400';
-                remainingText.textContent = '목표 예산 미설정';
-            }
-
-            // 카테고리별 분석 막대 렌더링
-            const catContainer = document.getElementById('categoryBreakdown');
-            let catHTML = '';
-            Object.keys(CATEGORY_STYLES).forEach(cat => {
-                const amount = categoryTotalsKRW[cat] || 0;
-                const pct = totalKRW > 0 ? Math.round((amount / totalKRW) * 100) : 0;
-                const style = CATEGORY_STYLES[cat];
-
-                catHTML += `
-                    <div>
-                        <div class="flex justify-between items-center text-xs mb-1">
-                            <span class="font-semibold text-slate-700 flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full ${style.color}"></span>
-                                ${cat}
-                            </span>
-                            <span class="text-slate-600 font-medium">
-                                ${formatKRW(amount)} <span class="text-slate-400 text-[11px]">(${pct}%)</span>
-                            </span>
-                        </div>
-                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                            <div class="h-full ${style.color} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
-                        </div>
-                    </div>
-                `;
-            });
-            catContainer.innerHTML = catHTML;
-
-            // 일자별 경비 요약 리스트
-            const dailyContainer = document.getElementById('dailySummaryList');
-            dailyContainer.innerHTML = appState.days.map((day, idx) => {
-                const sumForeign = day.items.reduce((s, i) => s + (parseFloat(i.cost) || 0), 0);
-                const sumKRW = convertToKRW(sumForeign);
-                return `
-                    <div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0">
-                        <span class="text-xs font-semibold text-slate-600">Day ${idx + 1} <span class="text-slate-400 font-normal">(${day.items.length}건)</span></span>
-                        <span class="text-xs font-bold text-slate-800">${formatKRW(sumKRW)}</span>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // ==========================================
-        // 8. 원본 복원, 백업(JSON), 초기화 기능
-        // ==========================================
-        function loadSampleData() {
-            appState = JSON.parse(JSON.stringify(DEFAULT_TRIP_DATA));
-            saveToStorage();
-            syncSettingsUI();
-            renderAll();
-            showToast('원본 부산 1박 2일 일정으로 복원되었습니다!');
-        }
-
-        function exportJSON() {
-            const dataStr = JSON.stringify(appState, null, 2);
-            const blob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            const safeTitle = (appState.title || '여행일정').replace(/[^a-zA-Z0-9가-힣_-]/g, '_');
-            a.href = url;
-            a.download = `${safeTitle}_${new Date().toISOString().slice(0, 10)}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('여행 일정 백업 파일(.json)이 다운로드되었습니다.');
-        }
-
-        function importJSON(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const imported = JSON.parse(e.target.result);
-                    if (!imported.days || !Array.isArray(imported.days)) {
-                        throw new Error('올바른 여행 일정 파일 형식이 아닙니다.');
-                    }
-                    appState = { ...appState, ...imported };
-                    saveToStorage();
-                    syncSettingsUI();
-                    renderAll();
-                    showToast('백업 파일에서 일정을 성공적으로 불러왔습니다!');
-                } catch (err) {
-                    showToast('파일을 불러오는데 실패했습니다: ' + err.message, 'error');
-                }
-                event.target.value = '';
-            };
-            reader.readAsText(file);
-        }
-
-        function openResetModal() {
-            const modal = document.getElementById('resetModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeResetModal() {
-            const modal = document.getElementById('resetModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function confirmReset() {
-            appState = {
-                title: '새로운 여행 일정',
-                startDate: new Date().toISOString().split('T')[0],
-                travelers: 4,
-                currency: 'KRW',
-                exchangeRate: 1,
-                targetBudget: 0,
-                selectedDayFilter: 'ALL',
-                days: [{ id: 'day-' + Date.now(), items: [] }]
-            };
-            saveToStorage();
-            syncSettingsUI();
-            renderAll();
-            closeResetModal();
-            showToast('모든 일정이 초기화되었습니다.');
-        }
-
-        // ==========================================
-        // 9. 헬퍼 함수 (XSS 방지 및 토스트 알림)
-        // ==========================================
-        function escapeHTML(str) {
-            if (!str) return '';
-            return str.replace(/[&<>"']/g, function(m) {
-                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
-            });
-        }
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            const bgClass = type === 'error' ? 'bg-rose-600' : 'bg-slate-800';
-            const iconClass = type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check text-emerald-400';
-
-            toast.className = `${bgClass} text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 transition-all duration-300 transform translate-y-2 opacity-0`;
-            toast.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${message}</span>`;
-
-            container.appendChild(toast);
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-    </script>
+      });
+      $("payoutButton").addEventListener("click", () => {
+        if (state.pot <= 0) { toast("팟에 칩이 없어요."); return; }
+        const winner = state.players.find((player) => player.id === $("winnerSelect").value && !state.folded.includes(player.id)); if (!winner) return;
+        recordUndo(); const amount = state.pot; winner.chips += amount; state.pot = 0; log(`${winner.name}님이 팟 ${fmt(amount)}칩 획득`); save(); renderDashboard();
+      });
+      $("nextRoundButton").addEventListener("click", () => {
+        if (state.pot !== 0) { toast("팟을 지급한 뒤 다음 판을 시작해 주세요."); return; }
+        recordUndo(); state.round += 1; state.folded = []; state.roundBets = {}; state.players.forEach((player) => state.roundBets[player.id] = 0); log(`${fmt(state.round)}판 시작`); save(); renderDashboard();
+      });
+      $("undoButton").addEventListener("click", () => {
+        const previous = state.undoStack.pop(); if (!previous) return;
+        const restored = JSON.parse(previous); state = { ...state, ...restored }; save(); render(); toast("마지막 동작을 되돌렸어요.");
+      });
+      render();
+    })();
+  </script>
 </body>
 </html>
